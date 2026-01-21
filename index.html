@@ -1,0 +1,719 @@
+<html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cálculo Mental - Primaria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            touch-action: manipulation;
+            background-color: #e0f2fe; /* Sky 100 */
+            overflow: hidden;
+        }
+
+        /* Animaciones */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+
+        .btn-level {
+            transition: all 0.2s;
+            box-shadow: 0px 6px 0px rgba(0,0,0,0.15);
+        }
+        .btn-level:active {
+            transform: translateY(6px);
+            box-shadow: 0px 0px 0px rgba(0,0,0,0.15);
+        }
+
+        .correct-anim {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background-color: #86efac !important;
+            border-color: #22c55e !important;
+            color: #14532d !important;
+        }
+
+        .wrong-anim {
+            animation: shake 0.4s ease-in-out;
+            background-color: #fda4af !important;
+            border-color: #e11d48 !important;
+            color: #881337 !important;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+        .bg-grid {
+            background-image: linear-gradient(#cbd5e1 1px, transparent 1px),
+            linear-gradient(90deg, #cbd5e1 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Estilos para tabla de scores */
+        .score-row:nth-child(odd) { background-color: #f8fafc; }
+        .score-row:first-child { background-color: #f0fdf4; font-weight: bold; color: #15803d; }
+        
+        /* Scrollbar custom */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 h-screen w-screen flex flex-col items-center justify-center bg-grid select-none text-slate-800">
+
+    <div id="menu-screen" class="w-full max-w-lg p-6 flex flex-col items-center h-full justify-center overflow-y-auto z-10">
+        
+        <div class="mb-6 text-center animate-bounce-slow w-full">
+            <div class="inline-block p-4 rounded-full bg-white shadow-lg mb-4 border-4 border-sky-100">
+                <span class="text-6xl">🧠</span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-sky-600 drop-shadow-sm tracking-tight mb-2">Cálculo Mental</h1>
+            
+            <div class="bg-white/80 backdrop-blur-sm py-2 px-4 rounded-xl inline-flex items-center gap-2 shadow-sm border border-sky-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-sky-700" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                </svg>
+                <span class="text-sky-900 font-bold text-sm uppercase tracking-wide">Colegio Vasco de Quiroga</span>
+                <span class="text-sky-300 mx-1">|</span>
+                <span class="text-slate-500 font-semibold text-sm">Reto de Velocidad</span>
+            </div>
+        </div>
+
+        <div class="w-full bg-white p-4 rounded-2xl shadow-md mb-6 border-l-8 border-sky-500">
+            <label class="block text-sky-700 font-bold mb-2 text-sm uppercase tracking-wider">Nombre del Alumno:</label>
+            <input type="text" id="player-name-input" placeholder="Escribe tu nombre aquí..." class="w-full text-lg p-3 border-2 border-slate-200 rounded-xl focus:border-sky-500 focus:outline-none transition-colors text-center font-bold text-slate-700" maxlength="15">
+        </div>
+
+        <p class="text-slate-400 font-bold mb-3 text-sm uppercase tracking-widest">Selecciona tu grado:</p>
+
+        <div class="grid grid-cols-2 gap-3 w-full pb-4">
+            <button onclick="startGame(1)" class="btn-level bg-green-400 border-b-8 border-green-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1 group hover:bg-green-500">
+                <span class="text-3xl">🦁</span>
+                <span class="font-bold">1º Grado</span>
+            </button>
+
+            <button onclick="startGame(2)" class="btn-level bg-teal-400 border-b-8 border-teal-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1 group hover:bg-teal-500">
+                <span class="text-3xl">🚀</span>
+                <span class="font-bold">2º Grado</span>
+            </button>
+
+            <button onclick="startGame(3)" class="btn-level bg-sky-400 border-b-8 border-sky-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1 group hover:bg-sky-500">
+                <span class="text-3xl">⚡</span>
+                <span class="font-bold">3º Grado</span>
+            </button>
+
+            <button onclick="startGame(4)" class="btn-level bg-indigo-400 border-b-8 border-indigo-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1 group hover:bg-indigo-500">
+                <span class="text-3xl">💎</span>
+                <span class="font-bold">4º Grado</span>
+            </button>
+
+            <button onclick="startGame(5)" class="btn-level bg-purple-400 border-b-8 border-purple-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1 group hover:bg-purple-500">
+                <span class="text-3xl">🔥</span>
+                <span class="font-bold">5º Grado</span>
+            </button>
+
+            <button onclick="startGame(6)" class="btn-level bg-rose-400 border-b-8 border-rose-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1 group hover:bg-rose-500">
+                <span class="text-3xl">👑</span>
+                <span class="font-bold">6º Grado</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden w-full max-w-md h-full flex flex-col p-4 relative z-10">
+        <div class="bg-white rounded-2xl p-3 shadow-sm border-2 border-slate-100 flex justify-between items-center mb-6">
+            <button onclick="confirmExit()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+            </button>
+            
+            <div class="flex gap-4">
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Tiempo</span>
+                    <span id="timer-display" class="text-xl font-bold text-slate-700 font-mono">00:00</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Puntos</span>
+                    <span id="score-display" class="text-2xl font-bold text-sky-600">0</span>
+                </div>
+            </div>
+
+            <div id="grade-badge" class="px-3 py-1 bg-sky-100 text-sky-700 rounded-lg font-bold text-sm">
+                1º
+            </div>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center mb-4">
+            <div class="w-full bg-slate-200 h-2 rounded-full mb-6 overflow-hidden">
+                <div id="progress-bar" class="bg-sky-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-8 shadow-xl border-b-8 border-slate-200 relative overflow-hidden text-center group">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 to-indigo-400"></div>
+                
+                <p class="text-slate-400 font-bold mb-4 text-lg">Resuelve:</p>
+                
+                <div class="flex items-center justify-center gap-3 text-4xl md:text-5xl font-bold text-slate-700 my-4 flex-wrap" id="question-container">
+                    <span>...</span>
+                </div>
+            </div>
+            
+            <div id="feedback-msg" class="h-8 mt-4 text-center font-bold text-xl opacity-0 transition-opacity">
+                ¡Correcto!
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <button onclick="checkAnswer(this)" class="ans-btn btn-level bg-white text-slate-600 border-b-4 border-slate-300 font-bold text-2xl md:text-3xl py-6 rounded-2xl hover:bg-sky-50 w-full">0</button>
+            <button onclick="checkAnswer(this)" class="ans-btn btn-level bg-white text-slate-600 border-b-4 border-slate-300 font-bold text-2xl md:text-3xl py-6 rounded-2xl hover:bg-sky-50 w-full">0</button>
+            <button onclick="checkAnswer(this)" class="ans-btn btn-level bg-white text-slate-600 border-b-4 border-slate-300 font-bold text-2xl md:text-3xl py-6 rounded-2xl hover:bg-sky-50 w-full">0</button>
+            <button onclick="checkAnswer(this)" class="ans-btn btn-level bg-white text-slate-600 border-b-4 border-slate-300 font-bold text-2xl md:text-3xl py-6 rounded-2xl hover:bg-sky-50 w-full">0</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md flex flex-col items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-full">
+            
+            <div class="p-4 bg-sky-50 border-b border-sky-100 text-center">
+                <div class="flex items-center justify-center gap-2 mb-2 opacity-70">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-700" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                    </svg>
+                    <span class="text-sky-900 font-bold text-xs uppercase tracking-wider">Colegio Vasco de Quiroga</span>
+                </div>
+                
+                <div class="text-5xl mb-2">🏆</div>
+                <h2 class="text-2xl font-bold text-slate-800">¡Juego Terminado!</h2>
+                <div class="flex justify-center gap-8 mt-4">
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-widest">Puntos</p>
+                        <p id="final-score" class="text-4xl font-bold text-sky-600">0</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-widest">Tiempo</p>
+                        <p id="final-time" class="text-4xl font-bold text-slate-700 font-mono">00:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-yellow-50 border-b border-yellow-100">
+                <p class="text-xs font-bold text-yellow-600 uppercase mb-1">💡 Sugerencia de mejora:</p>
+                <p id="feedback-suggestion" class="text-sm text-slate-700 italic">"¡Buen trabajo! Sigue practicando."</p>
+            </div>
+
+            <div class="flex-1 p-6 overflow-y-auto">
+                <h3 class="text-lg font-bold text-slate-700 mb-3 flex items-center gap-2">
+                    <span>📊</span> Mejores Puntajes
+                </h3>
+                <div class="overflow-hidden rounded-xl border border-slate-200">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-500 font-bold uppercase text-xs">
+                            <tr>
+                                <th class="px-3 py-2">#</th>
+                                <th class="px-3 py-2">Nombre</th>
+                                <th class="px-3 py-2 text-right">Pts</th>
+                                <th class="px-3 py-2 text-right">Tiempo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="high-scores-body" class="divide-y divide-slate-100">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-slate-100">
+                <button onclick="showMenu()" class="w-full btn-level bg-sky-500 text-white font-bold py-3 rounded-xl text-lg shadow-lg border-b-4 border-sky-700 active:translate-y-1 active:border-b-0">
+                    Jugar de nuevo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- ESTADO Y CONFIGURACIÓN ---
+        const gameState = {
+            grade: 1,
+            score: 0,
+            playerName: "Invitado",
+            questionCount: 0,
+            maxQuestions: 10,
+            currentAnswer: 0,
+            isProcessing: false,
+            startTime: 0,
+            timerInterval: null
+        };
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // --- SISTEMA DE SONIDO ---
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        // --- NAVEGACIÓN ---
+        function showMenu() {
+            stopTimer();
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            // Limpiar input si se desea o mantener
+        }
+
+        function confirmExit() {
+            if(confirm("¿Seguro que quieres salir? Perderás tu progreso.")) {
+                showMenu();
+            }
+        }
+
+        function startGame(grade) {
+            const nameInput = document.getElementById('player-name-input');
+            let name = nameInput.value.trim();
+            
+            if (name === "") {
+                alert("Por favor, escribe tu nombre para empezar.");
+                nameInput.focus();
+                return;
+            }
+
+            gameState.playerName = name;
+            gameState.grade = grade;
+            gameState.score = 0;
+            gameState.questionCount = 0;
+            gameState.isProcessing = false;
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            document.getElementById('grade-badge').innerText = grade + "º Grado";
+            document.getElementById('score-display').innerText = "0";
+            document.getElementById('timer-display').innerText = "00:00";
+            
+            updateProgress();
+            startTimer();
+            nextQuestion();
+        }
+
+        // --- CRONÓMETRO ---
+        function startTimer() {
+            gameState.startTime = Date.now();
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                const elapsed = Date.now() - gameState.startTime;
+                document.getElementById('timer-display').innerText = formatTime(elapsed);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(gameState.timerInterval);
+        }
+
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // --- LÓGICA DE JUEGO ---
+        function updateProgress() {
+            const pct = (gameState.questionCount / gameState.maxQuestions) * 100;
+            document.getElementById('progress-bar').style.width = pct + "%";
+        }
+
+        function nextQuestion() {
+            if (gameState.questionCount >= gameState.maxQuestions) {
+                endGame();
+                return;
+            }
+
+            gameState.isProcessing = false;
+            document.getElementById('feedback-msg').style.opacity = '0';
+            const op = generateOperation(gameState.grade);
+            gameState.currentAnswer = op.answer;
+
+            const container = document.getElementById('question-container');
+            container.innerHTML = op.html;
+
+            generateOptions(op.answer, op);
+        }
+
+        // --- GENERADOR DE PREGUNTAS (Lógica de documentos) ---
+        function generateOperation(grade) {
+            let n1, n2, n3, symbol, answer, html;
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            switch(grade) {
+                case 1: 
+                    const type1 = Math.random();
+                    if (type1 < 0.4) { 
+                        n1 = rand(10, 20);
+                        n2 = rand(1, 9); answer = n1 + n2;
+                        html = `<span>${n1}</span><span class="text-sky-500 mx-2">+</span><span>${n2}</span>`;
+                    } else if (type1 < 0.7) { 
+                        n1 = rand(10, 25);
+                        n2 = rand(1, 9); answer = n1 - n2;
+                        html = `<span>${n1}</span><span class="text-red-500 mx-2">−</span><span>${n2}</span>`;
+                    } else if (type1 < 0.9) { 
+                        n1 = 10;
+                        n2 = rand(1, 5); n3 = rand(1, 5); answer = n1 + n2 + n3;
+                        html = `<span class="text-lg">${n1} + ${n2} + ${n3}</span>`;
+                    } else { 
+                        n1 = rand(10, 40);
+                        answer = n1 + 3;
+                        html = `<span class="text-slate-400 text-2xl mr-2">Serie:</span> ${n1}, ${n1+1}, ${n1+2}, <span class="text-sky-500 text-3xl font-bold">?</span>`;
+                    }
+                    break;
+                case 2:
+                    const type2 = Math.random();
+                    if (type2 < 0.3) { 
+                        n1 = rand(2, 9);
+                        answer = n1 * 3;
+                        html = `<span>${n1}</span><span class="text-teal-500 mx-1">+</span><span>${n1}</span><span class="text-teal-500 mx-1">+</span><span>${n1}</span>`;
+                    } else if (type2 < 0.6) { 
+                        if (Math.random() > 0.5) { n1 = rand(2, 9) * 100;
+                        n2 = 100; } else { n1 = rand(2, 9) * 100; n2 = 50;
+                        }
+                        answer = n1 - n2;
+                        html = `<span>${n1}</span><span class="text-red-500 mx-2">−</span><span>${n2}</span>`;
+                    } else { 
+                        n1 = rand(15, 60);
+                        n2 = rand(15, 30); answer = n1 + n2;
+                        html = `<span>${n1}</span><span class="text-teal-500 mx-2">+</span><span>${n2}</span>`;
+                    }
+                    break;
+                case 3:
+                    const type3 = Math.random();
+                    if (type3 < 0.5) { 
+                        let base = [10, 20, 30, 40, 50, 100][rand(0, 5)];
+                        n2 = rand(2, 5); answer = base * n2;
+                        html = `<span>${base}</span><span class="text-indigo-500 mx-2">×</span><span>${n2}</span>`;
+                    } else if (type3 < 0.8) { 
+                        let den = [4, 8, 10][rand(0, 2)];
+                        let num1 = rand(1, den-2); let num2 = rand(1, den - num1);
+                        answer = (num1 + num2) / den;
+                        html = `<div class="flex items-center gap-2 text-2xl"><div class="flex flex-col items-center"><span>${num1}</span><span class="h-px w-full bg-slate-600"></span><span>${den}</span></div><span>+</span><div class="flex flex-col items-center"><span>${num2}</span><span class="h-px w-full bg-slate-600"></span><span>${den}</span></div></div>`;
+                        return { answer: num1+num2, html, isFraction: true, den: den };
+                    } else { 
+                        n1 = rand(1, 9);
+                        answer = n1 / 10;
+                        html = `<span class="text-lg">Convertir a decimal:</span> <div class="inline-flex flex-col items-center align-middle mx-2 text-2xl"><span>${n1}</span><span class="h-px w-full bg-slate-600"></span><span>10</span></div>`;
+                    }
+                    break;
+                case 4:
+                    const type4 = Math.random();
+                    if (type4 < 0.4) { 
+                        n1 = [10, 20][rand(0, 1)];
+                        n2 = [2, 3, 4, 10][rand(0, 3)]; n3 = rand(2, 5); answer = n1 * n2 * n3;
+                        html = `<span class="text-lg">${n1} × ${n2} × ${n3}</span>`;
+                    } else if (type4 < 0.7) { 
+                        let caseF = rand(1, 2);
+                        if (caseF === 1) { 
+                            answer = 0.75;
+                            html = `<div class="flex items-center gap-2 text-2xl"><div class="flex flex-col items-center"><span>1</span><span class="h-px w-full bg-slate-600"></span><span>2</span></div><span>+</span><div class="flex flex-col items-center"><span>1</span><span class="h-px w-full bg-slate-600"></span><span>4</span></div></div>`;
+                            return { answer, html, isDecimal: true };
+                        } else { 
+                             n1 = [120, 100, 80, 200][rand(0,3)];
+                             n2 = 2; answer = n1 / n2;
+                             html = `<span>${n1}</span><span class="text-purple-500 mx-2">÷</span><span>${n2}</span>`;
+                        }
+                    } else { 
+                        n1 = rand(10, 50) * 2;
+                        answer = n1 / 2;
+                        html = `<span class="text-slate-500 text-lg mr-2">Mitad de</span> <span>${n1}</span>`;
+                    }
+                    break;
+                case 5:
+                    const type5 = Math.random();
+                    if (type5 < 0.5) { 
+                        let a = [100, 200, 300, 400][rand(0, 3)];
+                        let c = rand(10, 50);
+                        if(Math.random()>0.5) { answer = (300 / 3) + 10;
+                        html = `300 <span class="text-purple-500">÷</span> 3 <span class="text-purple-500">+</span> 10`; }
+                        else { answer = (a / 2) + c;
+                        html = `${a} <span class="text-purple-500">÷</span> 2 <span class="text-purple-500">+</span> ${c}`; }
+                    } else { 
+                        let dec = [1.5, 2.5, 3.6, 4.5][rand(0,3)];
+                        let ent = [2, 4, 5, 10][rand(0,3)];
+                        answer = Math.round((dec * ent) * 100) / 100;
+                        html = `<span>${dec}</span><span class="text-pink-500 mx-2">×</span><span>${ent}</span>`;
+                    }
+                    break;
+                case 6:
+                    const type6 = Math.random();
+                    if (type6 < 0.4) { 
+                        let n = rand(5, 15);
+                        answer = n * 25 * 4;
+                        html = `${n} <span class="text-rose-500">×</span> 25 <span class="text-rose-500">×</span> 4`;
+                    } else if (type6 < 0.7) { 
+                         answer = 0.5;
+                         html = `<div class="flex items-center gap-2 text-2xl"><div class="flex flex-col items-center"><span>5</span><span class="h-px w-full bg-slate-600"></span><span>6</span></div><span class="text-rose-500">−</span><div class="flex flex-col items-center"><span>1</span><span class="h-px w-full bg-slate-600"></span><span>3</span></div></div>`;
+                         return { answer, html, isFraction: true, den: 2, numCorrect: 1 };
+                    } else { 
+                         n1 = 8.75;
+                         n2 = 2.5; answer = 6.25;
+                         html = `<span>${n1}</span><span class="text-rose-500 mx-2">−</span><span>${n2}</span>`;
+                    }
+                    break;
+            }
+            return { answer, html };
+        }
+
+        // --- VERSIÓN CORREGIDA PARA EVITAR BUCLES INFINITOS ---
+        function generateOptions(correctVal, opData = {}) {
+            let opts = new Set();
+            // Agregamos un contador de seguridad para evitar bucles infinitos
+            let safetyCounter = 0; 
+            const MAX_TRIES = 50; 
+
+            if (opData && opData.isFraction) {
+                let den = opData.den || 1;
+                let num = opData.numCorrect || correctVal;
+                let correctStr = `${num}/${den}`;
+                if(opData.numCorrect) correctStr = "1/2"; 
+
+                opts.add(correctStr);
+                
+                while(opts.size < 4 && safetyCounter < MAX_TRIES) {
+                    safetyCounter++;
+                    let nRand = num + Math.floor(Math.random() * 5) - 2;
+                    if (nRand <= 0) nRand = 1;
+                    
+                    let valToAdd = "";
+                    if (nRand !== num) valToAdd = `${nRand}/${den}`;
+                    else valToAdd = `${num+1}/${den+1}`;
+                    
+                    opts.add(valToAdd);
+                }
+                // Si salimos por seguridad y faltan opciones, rellenamos
+                while(opts.size < 4) {
+                     opts.add(`${opts.size + 1}/${den + 2}`);
+                }
+
+            } else {
+                opts.add(correctVal);
+                while(opts.size < 4 && safetyCounter < MAX_TRIES) {
+                    safetyCounter++;
+                    let offset = Math.floor(Math.random() * 5) + 1;
+                    if(correctVal > 50) offset = 10; 
+                    if(correctVal % 1 !== 0) offset = 0.1 + (Math.random() > 0.5 ? 0 : 0.4);
+                    
+                    let wrong = Math.random() > 0.5 ? correctVal + offset : correctVal - offset;
+                    
+                    if(correctVal % 1 !== 0) wrong = parseFloat(wrong.toFixed(2));
+                    if (wrong < 0) wrong = Math.abs(wrong);
+                    
+                    if (Math.abs(wrong - correctVal) > 0.0001) opts.add(wrong);
+                }
+                // Relleno de seguridad final
+                while(opts.size < 4) {
+                    opts.add(correctVal + opts.size + 1);
+                }
+            }
+
+            let arr = Array.from(opts).sort(() => Math.random() - 0.5);
+            const btns = document.querySelectorAll('.ans-btn');
+            btns.forEach((btn, i) => {
+                let val = arr[i] !== undefined ? arr[i] : "0";
+                btn.innerText = val;
+                btn.dataset.val = val;
+                btn.className = "ans-btn btn-level bg-white text-slate-600 border-b-4 border-slate-300 font-bold text-2xl md:text-3xl py-6 rounded-2xl hover:bg-sky-50 w-full";
+            });
+        }
+
+        function checkAnswer(btn) {
+            if (gameState.isProcessing) return;
+            gameState.isProcessing = true;
+
+            let val = btn.dataset.val;
+            let isCorrect = false;
+            if (val.includes('/')) {
+                let parts = val.split('/');
+                let numVal = parseInt(parts[0]) / parseInt(parts[1]);
+                if (Math.abs(numVal - gameState.currentAnswer) < 0.01) isCorrect = true;
+            } else {
+                if (Math.abs(parseFloat(val) - gameState.currentAnswer) < 0.01) isCorrect = true;
+            }
+
+            const feedback = document.getElementById('feedback-msg');
+            if (isCorrect) {
+                btn.className = "ans-btn btn-level font-bold text-3xl py-6 rounded-2xl w-full correct-anim shadow-none translate-y-1";
+                gameState.score += 10;
+                feedback.innerText = "¡Muy bien!";
+                feedback.className = "h-8 mt-4 text-center font-bold text-xl text-green-600 transition-opacity";
+                playSound('correct');
+            } else {
+                btn.className = "ans-btn btn-level font-bold text-3xl py-6 rounded-2xl w-full wrong-anim";
+                let showAns = gameState.currentAnswer;
+                if(!Number.isInteger(showAns) && typeof showAns === 'number') showAns = showAns.toFixed(2).replace(/[.,]00$/, "");
+                feedback.innerText = "Era: " + showAns;
+                feedback.className = "h-8 mt-4 text-center font-bold text-xl text-red-500 transition-opacity";
+                playSound('wrong');
+            }
+            
+            feedback.style.opacity = '1';
+            document.getElementById('score-display').innerText = gameState.score;
+            gameState.questionCount++;
+            updateProgress();
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        }
+
+        // --- FINAL DEL JUEGO Y RANKING ---
+        function endGame() {
+            stopTimer();
+            const elapsedTime = Date.now() - gameState.startTime;
+            
+            document.getElementById('final-score').innerText = gameState.score;
+            document.getElementById('final-time').innerText = formatTime(elapsedTime);
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            saveScore(gameState.playerName, gameState.score, elapsedTime, gameState.grade);
+            renderHighScores(gameState.grade);
+            generateFeedback(gameState.score, gameState.grade);
+            createConfetti();
+        }
+
+        function saveScore(name, score, time, grade) {
+            const STORAGE_KEY = 'math_hero_scores_v2';
+            let scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            scores.push({ name, score, time, grade, date: Date.now() });
+            // Ordenar: Mayor puntaje primero, luego menor tiempo
+            scores.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+            // Guardar solo los mejores 50 para no llenar memoria
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(scores.slice(0, 50)));
+        }
+
+        function renderHighScores(grade) {
+            const STORAGE_KEY = 'math_hero_scores_v2';
+            let scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            
+            // Filtrar por grado actual para mostrar competencia relevante
+            // Opcional: mostrar todos.
+            
+            // CORRECCIÓN: Se comentó la siguiente línea que causaba el error de sintaxis
+            // Aquí mostramos solo los del grado actual.
+            
+            const filteredScores = scores.filter(s => s.grade == grade).slice(0, 5);
+            
+            const tbody = document.getElementById('high-scores-body');
+            tbody.innerHTML = '';
+
+            if (filteredScores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">¡Sé el primero en la lista!</td></tr>';
+                return;
+            }
+
+            filteredScores.forEach((s, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'score-row border-b border-slate-50 text-slate-600';
+                tr.innerHTML = `
+                    <td class="px-3 py-2">${index + 1}</td>
+                    <td class="px-3 py-2 font-semibold truncate max-w-[100px]">${s.name}</td>
+                    <td class="px-3 py-2 text-right">${s.score}</td>
+                    <td class="px-3 py-2 text-right font-mono text-xs">${formatTime(s.time)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function generateFeedback(score, grade) {
+            const textEl = document.getElementById('feedback-suggestion');
+            let msg = "";
+
+            if (score === 100) {
+                msg = "¡Excelente desempeño! Intenta mejorar tu tiempo en la próxima ronda.";
+            } else if (score >= 80) {
+                msg = "¡Muy bien! Solo unos pocos errores. Revisa las operaciones con cuidado.";
+            } else {
+                // Feedback específico por grado basado en los documentos
+                switch(grade) {
+                    case 1: msg = "Te recomendamos practicar: Series numéricas (ej. 18, 19...) y sumas de tres números.";
+                    break;
+                    case 2: msg = "Te recomendamos practicar: Restas con centenas (ej. 500-50) y sumas repetidas."; break;
+                    case 3: msg = "Te recomendamos practicar: Multiplicaciones por 10 y 100, y fracciones básicas."; break;
+                    case 4: msg = "Te recomendamos practicar: Multiplicaciones de tres factores y sumas de fracciones."; break;
+                    case 5: msg = "Te recomendamos practicar: Operaciones combinadas (paréntesis) y decimales."; break;
+                    case 6: msg = "Te recomendamos practicar: Restas de fracciones con diferente denominador."; break;
+                    default: msg = "¡Sigue practicando para mejorar!";
+                }
+            }
+            textEl.innerText = msg;
+        }
+
+        function createConfetti() {
+            const emojis = ['⭐', '🌟', '🎉', '✨', '🧠'];
+            const container = document.getElementById('result-screen');
+            // Limpiar confetis viejos si hay
+            const old = container.querySelectorAll('.confetti');
+            old.forEach(o => o.remove());
+
+            for(let i=0; i<20; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.position = 'absolute';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = '-10%';
+                el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                el.style.animation = `drop ${Math.random() * 2 + 1}s linear forwards`;
+                container.appendChild(el);
+            }
+        }
+        
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes drop {
+                0% { top: -10%; opacity: 1; transform: rotate(0deg); }
+                100% { top: 110%; opacity: 0; transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
